@@ -1,0 +1,12 @@
+@startuml
+entity department {
+  *id : bigint
+  name : varchar
+}
+entity audit_data {
+  *id : bigint
+  department_id : bigint
+  issue_type : varchar
+}
+department ||--o{ audit_data
+@enduml

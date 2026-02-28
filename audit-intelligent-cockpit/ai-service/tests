@@ -1,0 +1,39 @@
+"""快速集成测试脚本。"""
+import sys
+sys.path.insert(0, ".")
+
+from app.etl.engine import ETLEngine
+from app.etl.pipelines.setup import register_all_pipelines
+
+engine = ETLEngine()
+register_all_pipelines(engine)
+
+pipeline_list = engine.list_pipelines()
+print("Registered pipelines:", [p["pipeline_id"] for p in pipeline_list])
+
+for pinfo in pipeline_list:
+    pid = pinfo["pipeline_id"]
+    print(f"\n--- Running {pid} ---")
+    try:
+        ctx = engine.run(pid)
+        summary = ctx.summary()
+        print(f"  Status: {summary.get('status')}")
+        print(f"  Rows: {ctx.row_count}")
+        print(f"  Duration: {summary.get('duration_seconds', 0):.3f}s")
+        stages = summary.get("stages", [])
+        for s in stages:
+            print(f"    Stage [{s.get('stage_name')}]: {s.get('status')} ({s.get('rows_out', '?')} rows)")
+        if ctx.errors:
+            for e in ctx.errors[:3]:
+                print(f"  ERROR: {e}")
+        # Named dataframes
+        for key, df in ctx._dataframes.items():
+            if df is not None and not df.empty:
+                cols = list(df.columns)[:6]
+                print(f"  DF [{key}]: {len(df)} rows, cols={cols}")
+    except Exception as e:
+        import traceback
+        print(f"  FAILED: {e}")
+        traceback.print_exc()
+
+print("\n=== ALL PIPELINES TESTED ===")

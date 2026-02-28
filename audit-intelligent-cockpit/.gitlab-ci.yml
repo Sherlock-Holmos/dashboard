@@ -1,0 +1,19 @@
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  script:
+    - echo "Build placeholder"
+
+test:
+  stage: test
+  script:
+    - echo "Test placeholder"
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploy placeholder"

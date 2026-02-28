@@ -1,0 +1,8 @@
+version: "3.9"
+services:
+  prometheus:
+    image: prom/prometheus
+  grafana:
+    image: grafana/grafana
+  alertmanager:
+    image: prom/alertmanager

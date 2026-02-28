@@ -1,0 +1,8 @@
+version: "3.9"
+services:
+  backend:
+    image: audit-cockpit-backend:latest
+  ai-service:
+    image: audit-cockpit-ai:latest
+  frontend:
+    image: audit-cockpit-frontend:latest

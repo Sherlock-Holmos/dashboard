@@ -1,0 +1,1 @@
+-- warning_rule table definition

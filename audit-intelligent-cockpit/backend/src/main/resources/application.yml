@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: audit-cockpit-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:mysql://localhost:3306/audit_cockpit?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DATABASE_USERNAME:Holmes}
+    password: ${DATABASE_PASSWORD:000000}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jackson:
+    time-zone: Asia/Shanghai
+  servlet:
+    multipart:
+      # 限制单个文件大小（缓解jackson CVE和一般DoS攻击）
+      max-file-size: 10MB
+      # 限制整个请求大小
+      max-request-size: 10MB
+  codec:
+    # 限制内存中缓冲的数据大小
+    max-in-memory-size: 10MB
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:mapper/*.xml
+security:
+  open: ${SECURITY_OPEN:false}
+  jwt:
+    secret: ${JWT_SECRET:change-me-change-me-change-me-32bytes}
+    expire-minutes: ${JWT_EXPIRE_MINUTES:120}
+data-service:
+  base-url: ${DATA_SERVICE_BASE_URL:http://localhost:8081}
+server:
+  port: 8080

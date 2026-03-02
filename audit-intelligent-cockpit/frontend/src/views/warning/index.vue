@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import BaseLayout from '../../layouts/BaseLayout.vue'
-import { ackWarning, fetchWarningList, fetchWarningSummary, resolveWarning } from '../../api'
+import { ackWarning as apiAckWarning, fetchWarningList, fetchWarningSummary, resolveWarning as apiResolveWarning } from '../../api'
 
 const summary = reactive({ total: 0, critical: 0, pending: 0, resolved: 0 })
 const list = ref([])
@@ -44,16 +44,14 @@ const loadList = async () => {
   }
 }
 
-const ackWarning = async (row) => {
-  await ackWarning(row.id)
-  await loadList()
-  await loadSummary()
+const handleAckWarning = async (row) => {
+  await apiAckWarning(row.id)
+  await Promise.all([loadList(), loadSummary()])
 }
 
-const resolveWarning = async (row) => {
-  await resolveWarning(row.id)
-  await loadList()
-  await loadSummary()
+const handleResolveWarning = async (row) => {
+  await apiResolveWarning(row.id)
+  await Promise.all([loadList(), loadSummary()])
 }
 
 const refreshAll = async () => {
@@ -142,8 +140,8 @@ onMounted(() => {
         <el-table-column prop="dueDate" label="截止日期" width="120" />
         <el-table-column label="操作" width="180">
           <template #default="scope">
-            <el-button size="small" @click="ackWarning(scope.row)">确认</el-button>
-            <el-button size="small" type="success" @click="resolveWarning(scope.row)">闭环</el-button>
+            <el-button size="small" @click="handleAckWarning(scope.row)">确认</el-button>
+            <el-button size="small" type="success" @click="handleResolveWarning(scope.row)">闭环</el-button>
           </template>
         </el-table-column>
       </el-table>

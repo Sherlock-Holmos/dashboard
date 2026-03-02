@@ -15,8 +15,10 @@ const props = defineProps({
 
 const emit = defineEmits(['drilldown'])
 const chartRef = ref(null)
+const cachedHeatmapData = ref(null)
 
 const buildHeatmapData = () => {
+  if (cachedHeatmapData.value) return cachedHeatmapData.value
   const rows = props.departments.map((item) => item.name)
   const data = []
   props.issueTypes.forEach((type, x) => {
@@ -26,6 +28,7 @@ const buildHeatmapData = () => {
       data.push([x, y, value])
     })
   })
+  cachedHeatmapData.value = { rows, data }
   return { rows, data }
 }
 

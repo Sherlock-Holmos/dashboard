@@ -1,13 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { apiFetchJson, ensureMockScenario } from '../utils/apiClient'
-import DashboardView from '../views/DashboardView.vue'
-import LoginView from '../views/login/Login.vue'
 
 const routes = [
   {
     path: '/login',
     name: 'login',
-    component: LoginView
+    component: () => import('../views/login/Login.vue')
   },
   {
     path: '/',
@@ -16,7 +14,7 @@ const routes = [
   {
     path: '/dashboard',
     name: 'dashboard',
-    component: DashboardView,
+    component: () => import('../views/DashboardView.vue'),
     meta: { requiresAuth: true, permission: 'dashboard:view' }
   },
   {

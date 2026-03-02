@@ -1,8 +1,30 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
-import * as echarts from 'echarts'
+import * as echarts from 'echarts/core'
+import { LineChart, PieChart, HeatmapChart } from 'echarts/charts'
+import {
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  VisualMapComponent,
+  TitleComponent
+} from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+
+echarts.use([
+  LineChart,
+  PieChart,
+  HeatmapChart,
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  VisualMapComponent,
+  TitleComponent,
+  CanvasRenderer
+])
 
 export const useECharts = (elRef, buildOption, watchSources = [], onReady) => {
   let chart
+  let resizeTimer
 
   const init = () => {
     if (!elRef.value) return
@@ -13,7 +35,10 @@ export const useECharts = (elRef, buildOption, watchSources = [], onReady) => {
     }
   }
 
-  const resize = () => chart?.resize()
+  const resize = () => {
+    clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(() => chart?.resize(), 200)
+  }
 
   onMounted(() => {
     init()
@@ -22,13 +47,14 @@ export const useECharts = (elRef, buildOption, watchSources = [], onReady) => {
 
   onBeforeUnmount(() => {
     window.removeEventListener('resize', resize)
+    clearTimeout(resizeTimer)
     chart?.dispose()
   })
 
   if (watchSources.length) {
     watch(watchSources, () => {
       chart?.setOption(buildOption())
-    }, { deep: true })
+    })
   }
 
   return {

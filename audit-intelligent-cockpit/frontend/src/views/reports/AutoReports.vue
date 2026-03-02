@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import BaseLayout from '../../layouts/BaseLayout.vue'
-import { fetchReportList, generateReport } from '../../api'
+import { fetchReportList, generateReport as apiGenerateReport } from '../../api'
 
 const summary = reactive({ total: 0, today: 0, pending: 0 })
 const list = ref([])
@@ -20,8 +20,8 @@ const loadData = async () => {
   }
 }
 
-const generateReport = async () => {
-  await generateReport()
+const handleGenerateReport = async () => {
+  await apiGenerateReport()
   await loadData()
 }
 
@@ -38,7 +38,7 @@ onMounted(() => {
         <p class="subtitle">整改统计与分析报告自动生成</p>
       </div>
       <div class="header-actions">
-        <el-button type="primary" @click="generateReport">生成报告</el-button>
+        <el-button type="primary" @click="handleGenerateReport">生成报告</el-button>
       </div>
     </template>
 

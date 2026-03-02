@@ -118,19 +118,39 @@ export const useDashboardData = () => {
     }
   }
 
-  onMounted(async () => {
-    ensureMockScenario()
-    await loadOverview()
-    await generateReport()
+  const startPolling = () => {
+    stopPolling()
     syncTimer = window.setInterval(() => {
       refreshData()
-    }, 5000)
+    }, 30000)
+  }
+
+  const stopPolling = () => {
+    if (syncTimer) {
+      clearInterval(syncTimer)
+      syncTimer = null
+    }
+  }
+
+  const handleVisibilityChange = () => {
+    if (document.hidden) {
+      stopPolling()
+    } else {
+      refreshData()
+      startPolling()
+    }
+  }
+
+  onMounted(async () => {
+    ensureMockScenario()
+    await Promise.all([loadOverview(), generateReport()])
+    startPolling()
+    document.addEventListener('visibilitychange', handleVisibilityChange)
   })
 
   onBeforeUnmount(() => {
-    if (syncTimer) {
-      clearInterval(syncTimer)
-    }
+    stopPolling()
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
   })
 
   return {

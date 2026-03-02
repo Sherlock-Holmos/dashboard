@@ -24,6 +24,7 @@ const toggleCollapse = () => {
 }
 
 onMounted(() => {
+  parseUserInfo()
   const storedCollapsed = localStorage.getItem('sidebarCollapsed')
   if (storedCollapsed !== null) {
     sidebarCollapsed.value = storedCollapsed === 'true'
@@ -42,18 +43,21 @@ watch(
   }
 )
 
+const parsedUserInfo = ref(null)
+
+const parseUserInfo = () => {
+  const raw = localStorage.getItem('userInfo')
+  parsedUserInfo.value = raw ? JSON.parse(raw) : null
+}
+
 const permissions = computed(() => {
-  const userInfo = localStorage.getItem('userInfo')
-  return userInfo ? JSON.parse(userInfo).permissions ?? [] : []
+  return parsedUserInfo.value?.permissions ?? []
 })
 
 const canAccess = (permission) => permissions.value.includes(permission)
 const canAccessAny = (items) => items.some((item) => permissions.value.includes(item))
 
-const userProfile = computed(() => {
-  const raw = localStorage.getItem('userInfo')
-  return raw ? JSON.parse(raw) : null
-})
+const userProfile = computed(() => parsedUserInfo.value)
 
 const mockEnabled = import.meta.env.VITE_USE_MOCK === 'true'
 const scenarios = [
@@ -361,16 +365,32 @@ const logout = () => {
         <div class="header-inner">
           <div class="header-main">
             <div class="header-slot">
-              <el-button v-if="isMobile" class="sidebar-toggle" icon="el-icon-menu" circle size="large" @click="toggleSidebar" style="margin-right:12px;" />
+              <el-button 
+                v-if="isMobile" 
+                class="sidebar-toggle" 
+                circle 
+                size="large" 
+                @click="toggleSidebar" 
+                style="margin-right:12px; background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.3); color: #f1f5f9;"
+              >
+                <el-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></el-icon>
+              </el-button>
               <slot name="header" />
             </div>
           </div>
           <div class="header-tools">
-            <el-tag v-if="mockEnabled" type="warning" class="mock-tag">Mock 模式</el-tag>
+            <el-tag v-if="mockEnabled" type="warning" class="mock-tag" effect="dark">
+              <span style="display: inline-flex; align-items: center; gap: 4px;">
+                <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                Mock 模式
+              </span>
+            </el-tag>
             <el-select
               v-if="mockEnabled"
               v-model="currentScenario"
-              size="small"
+              size="default"
               class="scenario-select"
               @change="handleScenarioChange"
             >
@@ -385,3 +405,22 @@ const logout = () => {
     </el-container>
   </el-container>
 </template>
+
+<style scoped>
+.sidebar-toggle {
+  transition: all 0.3s ease;
+}
+
+.sidebar-toggle:hover {
+  transform: scale(1.1);
+  background: rgba(59, 130, 246, 0.25) !important;
+}
+
+.header-slot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex: 1;
+}
+</style>
